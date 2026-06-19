@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashlight Toggle</title>
+    <style>
+        /* Center everything perfectly on the screen */
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #1a1a1a; /* Starts dark grey for light1.png */
+            font-family: sans-serif;
+            transition: background-color 0.2s ease;
+            position: relative; /* Allows absolute positioning for instructions */
+        }
+
+        .container {
+            text-align: center;
+        }
+
+        /* Responsive image with NO borders or shadows */
+        .interactive-img {
+            max-width: 400px;
+            width: 100%;
+            height: auto;
+            cursor: pointer;
+            border: none;       
+            box-shadow: none;   
+        }
+
+        /* Positions the text exactly 20% above the bottom of the window */
+        .instructions {
+            position: absolute;
+            bottom: 10vh; 
+            left: 50%;
+            transform: translateX(-50%);
+            margin: 0;
+            color: #aaaaaa;
+            font-size: 0.9rem;
+            transition: color 0.2s ease;
+            white-space: nowrap; /* Keeps the text on a single line */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <img id="toggleImage" src="light1.png" alt="Light State 1" class="interactive-img">
+    </div>
+    
+    <p id="instructionText" class="instructions">Click the image or press <strong>Spacebar</strong></p>
+
+    <audio id="clickSound" src="flashlight1.wav" preload="auto"></audio>
+
+    <script>
+        const imageElement = document.getElementById('toggleImage');
+        const soundElement = document.getElementById('clickSound');
+        const instructionText = document.getElementById('instructionText');
+
+        // Your updated filenames
+        const img1 = "light1.png";
+        const img2 = "light2.png";
+
+        // Track state (true = State 1/Dark, false = State 2/Light)
+        let isStateOne = true;
+
+        function triggerSwap() {
+            // 1. Play Sound (safeguarded against browser restrictions)
+            soundElement.currentTime = 0; 
+            soundElement.play().catch(error => {
+                console.log("Audio playback blocked or file missing:", error);
+            });
+
+            // 2. Flip the state first so the loop never gets locked up
+            isStateOne = !isStateOne;
+
+            // 3. Update the UI based on the new state
+            if (!isStateOne) {
+                // Switch to Image 2 (White background)
+                imageElement.src = img2;
+                document.body.style.backgroundColor = "#ffffff"; 
+                instructionText.style.color = "#666666";
+            } else {
+                // Switch back to Image 1 (Dark grey background)
+                imageElement.src = img1;
+                document.body.style.backgroundColor = "#1a1a1a"; 
+                instructionText.style.color = "#aaaaaa";
+            }
+        }
+
+        // Mouse Click Event
+        imageElement.addEventListener('click', triggerSwap);
+
+        // Keyboard Press Event (Spacebar)
+        window.addEventListener('keydown', function(event) {
+            if (event.key === ' ' || event.code === 'Space') {
+                event.preventDefault(); // Prevents page jumping down
+                triggerSwap();
+            }
+        });
+    </script>
+</body>
+</html>
